@@ -139,17 +139,30 @@ runic_core/fast:
 .PHONY : runic_core/fast
 
 #=============================================================================
-# Target rules for targets named engine_test
+# Target rules for targets named test_insert
 
 # Build rule for target.
-engine_test: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 engine_test
-.PHONY : engine_test
+test_insert: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 test_insert
+.PHONY : test_insert
 
 # fast build rule for target.
-engine_test/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\engine_test.dir\build.make CMakeFiles/engine_test.dir/build
-.PHONY : engine_test/fast
+test_insert/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_insert.dir\build.make CMakeFiles/test_insert.dir/build
+.PHONY : test_insert/fast
+
+#=============================================================================
+# Target rules for targets named test_erase
+
+# Build rule for target.
+test_erase: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 test_erase
+.PHONY : test_erase
+
+# fast build rule for target.
+test_erase/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_erase.dir\build.make CMakeFiles/test_erase.dir/build
+.PHONY : test_erase/fast
 
 src/engine.obj: src/engine.cpp.obj
 .PHONY : src/engine.obj
@@ -175,29 +188,53 @@ src/engine.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\runic_core.dir\build.make CMakeFiles/runic_core.dir/src/engine.cpp.s
 .PHONY : src/engine.cpp.s
 
-tests/engine_test.obj: tests/engine_test.cpp.obj
-.PHONY : tests/engine_test.obj
+tests/test_erase.obj: tests/test_erase.cpp.obj
+.PHONY : tests/test_erase.obj
 
 # target to build an object file
-tests/engine_test.cpp.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\engine_test.dir\build.make CMakeFiles/engine_test.dir/tests/engine_test.cpp.obj
-.PHONY : tests/engine_test.cpp.obj
+tests/test_erase.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_erase.dir\build.make CMakeFiles/test_erase.dir/tests/test_erase.cpp.obj
+.PHONY : tests/test_erase.cpp.obj
 
-tests/engine_test.i: tests/engine_test.cpp.i
-.PHONY : tests/engine_test.i
+tests/test_erase.i: tests/test_erase.cpp.i
+.PHONY : tests/test_erase.i
 
 # target to preprocess a source file
-tests/engine_test.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\engine_test.dir\build.make CMakeFiles/engine_test.dir/tests/engine_test.cpp.i
-.PHONY : tests/engine_test.cpp.i
+tests/test_erase.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_erase.dir\build.make CMakeFiles/test_erase.dir/tests/test_erase.cpp.i
+.PHONY : tests/test_erase.cpp.i
 
-tests/engine_test.s: tests/engine_test.cpp.s
-.PHONY : tests/engine_test.s
+tests/test_erase.s: tests/test_erase.cpp.s
+.PHONY : tests/test_erase.s
 
 # target to generate assembly for a file
-tests/engine_test.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\engine_test.dir\build.make CMakeFiles/engine_test.dir/tests/engine_test.cpp.s
-.PHONY : tests/engine_test.cpp.s
+tests/test_erase.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_erase.dir\build.make CMakeFiles/test_erase.dir/tests/test_erase.cpp.s
+.PHONY : tests/test_erase.cpp.s
+
+tests/test_insert.obj: tests/test_insert.cpp.obj
+.PHONY : tests/test_insert.obj
+
+# target to build an object file
+tests/test_insert.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_insert.dir\build.make CMakeFiles/test_insert.dir/tests/test_insert.cpp.obj
+.PHONY : tests/test_insert.cpp.obj
+
+tests/test_insert.i: tests/test_insert.cpp.i
+.PHONY : tests/test_insert.i
+
+# target to preprocess a source file
+tests/test_insert.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_insert.dir\build.make CMakeFiles/test_insert.dir/tests/test_insert.cpp.i
+.PHONY : tests/test_insert.cpp.i
+
+tests/test_insert.s: tests/test_insert.cpp.s
+.PHONY : tests/test_insert.s
+
+# target to generate assembly for a file
+tests/test_insert.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_insert.dir\build.make CMakeFiles/test_insert.dir/tests/test_insert.cpp.s
+.PHONY : tests/test_insert.cpp.s
 
 # Help Target
 help:
@@ -208,14 +245,18 @@ help:
 	@echo ... edit_cache
 	@echo ... rebuild_cache
 	@echo ... test
-	@echo ... engine_test
 	@echo ... runic_core
+	@echo ... test_erase
+	@echo ... test_insert
 	@echo ... src/engine.obj
 	@echo ... src/engine.i
 	@echo ... src/engine.s
-	@echo ... tests/engine_test.obj
-	@echo ... tests/engine_test.i
-	@echo ... tests/engine_test.s
+	@echo ... tests/test_erase.obj
+	@echo ... tests/test_erase.i
+	@echo ... tests/test_erase.s
+	@echo ... tests/test_insert.obj
+	@echo ... tests/test_insert.i
+	@echo ... tests/test_insert.s
 .PHONY : help
 
 

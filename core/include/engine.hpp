@@ -31,6 +31,7 @@ class EngineText {
 private:
     std::vector<Node> nodes_;
     std::string replica_;
+    std::size_t  visible_count_ = 0 ;
     int counter_;
     
     std::optional<size_t> left_neighbor_for_insert(size_t visible_index) const;
@@ -45,6 +46,8 @@ public:
 
     void insert(size_t visible_index, char value);
     void insert(size_t visible_index, const std::string& text);
+    void erase(size_t visible_index);
+    void erase(size_t visible_index, size_t count);
     std::string text() const;
 };
 

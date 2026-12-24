@@ -10,6 +10,11 @@ add_library(runic_core
 target_include_directories(runic_core PUBLIC include)
 
 enable_testing()
-add_executable(engine_test tests/engine_test.cpp)
-target_link_libraries(engine_test PRIVATE runic_core)
-add_test(NAME engine_test COMMAND engine_test)
+
+add_executable(test_insert tests/test_insert.cpp)
+target_link_libraries(test_insert PRIVATE runic_core)
+add_test(NAME test_insert COMMAND test_insert)
+
+add_executable(test_erase tests/test_erase.cpp)
+target_link_libraries(test_erase PRIVATE runic_core)
+add_test(NAME test_erase COMMAND test_erase)

@@ -1,18 +1,33 @@
-Start testing: Dec 24 13:43 India Standard Time
+Start testing: Dec 24 21:17 India Standard Time
 ----------------------------------------------------------
-1/1 Testing: engine_test
-1/1 Test: engine_test
-Command: "D:/GitHubProject/RunicNotes/core/build/engine_test.exe"
+1/2 Testing: test_insert
+1/2 Test: test_insert
+Command: "D:/GitHubProject/RunicNotes/core/build/test_insert.exe"
 Directory: D:/GitHubProject/RunicNotes/core/build
-"engine_test" start time: Dec 24 13:43 India Standard Time
+"test_insert" start time: Dec 24 21:17 India Standard Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"test_insert" end time: Dec 24 21:17 India Standard Time
+"test_insert" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/2 Testing: test_erase
+2/2 Test: test_erase
+Command: "D:/GitHubProject/RunicNotes/core/build/test_erase.exe"
+Directory: D:/GitHubProject/RunicNotes/core/build
+"test_erase" start time: Dec 24 21:17 India Standard Time
 Output:
 ----------------------------------------------------------
 <end of output>
 Test time =   0.04 sec
 ----------------------------------------------------------
 Test Passed.
-"engine_test" end time: Dec 24 13:43 India Standard Time
-"engine_test" time elapsed: 00:00:00
+"test_erase" end time: Dec 24 21:17 India Standard Time
+"test_erase" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Dec 24 13:43 India Standard Time
+End testing: Dec 24 21:17 India Standard Time

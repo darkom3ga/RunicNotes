@@ -172,7 +172,7 @@ void test_instances_are_independent() {
     expect_text(second, "two");
 }
 
-}  /
+}  
 
 int main() {
     test_empty_text_and_default_constructor();
