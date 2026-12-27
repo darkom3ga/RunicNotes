@@ -1,6 +1,7 @@
 D:/GitHubProject/RunicNotes/core/build/CMakeFiles/runic_core.dir
 D:/GitHubProject/RunicNotes/core/build/CMakeFiles/test_insert.dir
 D:/GitHubProject/RunicNotes/core/build/CMakeFiles/test_erase.dir
+D:/GitHubProject/RunicNotes/core/build/CMakeFiles/test_sync.dir
 D:/GitHubProject/RunicNotes/core/build/CMakeFiles/test.dir
 D:/GitHubProject/RunicNotes/core/build/CMakeFiles/edit_cache.dir
 D:/GitHubProject/RunicNotes/core/build/CMakeFiles/rebuild_cache.dir

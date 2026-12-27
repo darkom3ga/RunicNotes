@@ -164,6 +164,19 @@ test_erase/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_erase.dir\build.make CMakeFiles/test_erase.dir/build
 .PHONY : test_erase/fast
 
+#=============================================================================
+# Target rules for targets named test_sync
+
+# Build rule for target.
+test_sync: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 test_sync
+.PHONY : test_sync
+
+# fast build rule for target.
+test_sync/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_sync.dir\build.make CMakeFiles/test_sync.dir/build
+.PHONY : test_sync/fast
+
 src/engine.obj: src/engine.cpp.obj
 .PHONY : src/engine.obj
 
@@ -236,6 +249,30 @@ tests/test_insert.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_insert.dir\build.make CMakeFiles/test_insert.dir/tests/test_insert.cpp.s
 .PHONY : tests/test_insert.cpp.s
 
+tests/test_sync.obj: tests/test_sync.cpp.obj
+.PHONY : tests/test_sync.obj
+
+# target to build an object file
+tests/test_sync.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_sync.dir\build.make CMakeFiles/test_sync.dir/tests/test_sync.cpp.obj
+.PHONY : tests/test_sync.cpp.obj
+
+tests/test_sync.i: tests/test_sync.cpp.i
+.PHONY : tests/test_sync.i
+
+# target to preprocess a source file
+tests/test_sync.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_sync.dir\build.make CMakeFiles/test_sync.dir/tests/test_sync.cpp.i
+.PHONY : tests/test_sync.cpp.i
+
+tests/test_sync.s: tests/test_sync.cpp.s
+.PHONY : tests/test_sync.s
+
+# target to generate assembly for a file
+tests/test_sync.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\test_sync.dir\build.make CMakeFiles/test_sync.dir/tests/test_sync.cpp.s
+.PHONY : tests/test_sync.cpp.s
+
 # Help Target
 help:
 	@echo The following are some of the valid targets for this Makefile:
@@ -248,6 +285,7 @@ help:
 	@echo ... runic_core
 	@echo ... test_erase
 	@echo ... test_insert
+	@echo ... test_sync
 	@echo ... src/engine.obj
 	@echo ... src/engine.i
 	@echo ... src/engine.s
@@ -257,6 +295,9 @@ help:
 	@echo ... tests/test_insert.obj
 	@echo ... tests/test_insert.i
 	@echo ... tests/test_insert.s
+	@echo ... tests/test_sync.obj
+	@echo ... tests/test_sync.i
+	@echo ... tests/test_sync.s
 .PHONY : help
 
 

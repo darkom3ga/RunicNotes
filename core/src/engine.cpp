@@ -1,7 +1,7 @@
 #include "engine.hpp"
 #include <stdexcept>
 #include <utility>
-
+#include <algorithm>
 namespace runic {
 
 EngineText::EngineText(std::string replica)
@@ -32,7 +32,7 @@ std::optional<size_t> EngineText::nth_visible_node_index(size_t visible_index) c
     return std::nullopt;
 }
 
-void EngineText::insert(size_t visible_index, char value) {
+Node EngineText::insert(size_t visible_index, char value) {
     // can use the "this->text.size()" instead of the "visible_count_" but hsi was better due to removal of constant calc of size
     // due to visible_count_ is there ++visible_count_ or --visible_count_ must be implemented in insert/erase 
     if (visible_index > visible_count_) {
@@ -57,29 +57,35 @@ void EngineText::insert(size_t visible_index, char value) {
     };
     nodes_.insert(nodes_.begin() + insertion_position, node);
     ++visible_count_;
+    return node;
 }
 
-void EngineText::insert(size_t visible_index, const std::string& text) {
+std::vector<Node> EngineText::insert(size_t visible_index, const std::string& text) {
+    std::vector<Node> ops;
     if (visible_index > visible_count_) {
         throw std::out_of_range("EngineText::insert: index out of range");
     }
 
     size_t current_index = visible_index;
     for (char value : text) {
-        insert(current_index, value);
+        ops.push_back(insert(current_index, value));
         ++current_index;
     }
+    return ops;
 }
-void EngineText::erase(size_t visible_index) {
+ID EngineText::erase(size_t visible_index) {
     if (visible_index >= visible_count_) {
         throw std::out_of_range("EngineText::erase: index out of range");
     }
     std::optional<size_t> node_index = nth_visible_node_index(visible_index);
     nodes_[*node_index].deleted = true;
     --visible_count_;
+    return nodes_[*node_index].id;
 }
 
-void EngineText::erase(size_t visible_index, size_t count){
+std::vector<ID> EngineText::erase(size_t visible_index, size_t count){
+    
+
     // visible index is the start index of the delttion ( not the backward which is general intution )
     // This part check if the cursor is out of bond || or if there there is overflow 
     if (visible_index > visible_count_ || count > visible_count_ - visible_index ) {
@@ -88,8 +94,9 @@ void EngineText::erase(size_t visible_index, size_t count){
         // this can be taken as a no-op as it wont proceed due to the next count==0 condition  
     }
     if ( count ==0){
-        return;
+        return {};
     }
+    std::vector<ID> deleted_ids;
     size_t current_visible_index = 0;
     size_t erased_count = 0;   
 
@@ -101,6 +108,7 @@ void EngineText::erase(size_t visible_index, size_t count){
 
         if (current_visible_index >= visible_index) {
             node.deleted = true;
+            deleted_ids.push_back(node.id);
             ++erased_count;
         }
 
@@ -111,7 +119,98 @@ void EngineText::erase(size_t visible_index, size_t count){
         }
     }
     visible_count_ -= count;
+    return deleted_ids;
 }
+
+std::optional<size_t> EngineText::find_node_index(const ID& id) const {
+    for (size_t i = 0; i < nodes_.size(); ++i) {
+        if (nodes_[i].id == id) {
+            return i;
+        }
+    }
+    return std::nullopt;
+}
+
+bool EngineText::try_insert_now(const Node& node) {
+    if (find_node_index(node.id).has_value()) {
+        return true;}
+
+    size_t pos = 0;
+    if (node.after_id != ID{0, ""}) {
+        std::optional<size_t> parent_index = find_node_index(node.after_id);
+        if (!parent_index.has_value()) {
+            return false;
+        }
+        pos = *parent_index + 1;
+    }
+
+    while (pos < nodes_.size() && nodes_[pos].id > node.id) {
+        ++pos;
+    }
+
+    nodes_.insert(nodes_.begin() + pos, node);
+    if (!node.deleted) {
+        ++visible_count_;
+    }
+    counter_ = std::max(counter_, node.id.counter + 1);
+    return true;
+}
+
+void EngineText::flush_pending() {
+    bool progressed = true;
+    while (progressed) {
+        progressed = false;
+
+        std::vector<Node> remaining_inserts;
+        remaining_inserts.reserve(pending_inserts_.size());
+        for (const Node& pending : pending_inserts_) {
+            if (try_insert_now(pending)) {
+                progressed = true;
+            } else {
+                remaining_inserts.push_back(pending);
+            }
+        }
+        pending_inserts_ = std::move(remaining_inserts);
+
+        std::vector<ID> remaining_deletes;
+        remaining_deletes.reserve(pending_deletes_.size());
+        for (const ID& target_id : pending_deletes_) {
+            std::optional<size_t> idx = find_node_index(target_id);
+            if (idx.has_value()) {
+                if (!nodes_[*idx].deleted) {
+                    nodes_[*idx].deleted = true;
+                    --visible_count_;
+                }
+                progressed = true;
+            } else {
+                remaining_deletes.push_back(target_id);
+            }
+        }
+        pending_deletes_ = std::move(remaining_deletes);
+    }
+}
+
+void EngineText::apply_insert(const Node& node) {
+    if (try_insert_now(node)) {
+        flush_pending();
+    } else {
+        pending_inserts_.push_back(node);
+    }
+}
+
+void EngineText::apply_delete(const ID& target_id) {
+    std::optional<size_t> idx = find_node_index(target_id);
+    if (idx.has_value()) {
+        if (!nodes_[*idx].deleted) {
+            nodes_[*idx].deleted = true;
+            --visible_count_;
+        }
+    } else {
+        pending_deletes_.push_back(target_id);
+    }
+}
+
+
 std::string EngineText::text() const {
     std::string result;
     for (const Node& node : nodes_) {

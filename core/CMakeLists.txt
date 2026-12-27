@@ -18,3 +18,7 @@ add_test(NAME test_insert COMMAND test_insert)
 add_executable(test_erase tests/test_erase.cpp)
 target_link_libraries(test_erase PRIVATE runic_core)
 add_test(NAME test_erase COMMAND test_erase)
+
+add_executable(test_sync tests/test_sync.cpp)
+target_link_libraries(test_sync PRIVATE runic_core)
+add_test(NAME test_sync COMMAND test_sync)
