@@ -132,11 +132,13 @@ std::optional<size_t> EngineText::find_node_index(const ID& id) const {
 }
 
 bool EngineText::try_insert_now(const Node& node) {
+    // check if the character exists 
     if (find_node_index(node.id).has_value()) {
         return true;}
 
     size_t pos = 0;
     if (node.after_id != ID{0, ""}) {
+        // finding the value (id) after which the new char has to be inserted 
         std::optional<size_t> parent_index = find_node_index(node.after_id);
         if (!parent_index.has_value()) {
             return false;
@@ -219,6 +221,21 @@ std::string EngineText::text() const {
         }
     }
     return result;
+}
+size_t EngineText::size() const noexcept {
+    return visible_count_;
+}
+
+bool EngineText::empty() const noexcept {
+    return visible_count_ == 0;
+}
+
+const std::string& EngineText::replica() const noexcept {
+    return replica_;
+}
+
+size_t EngineText::pending_count() const noexcept {
+    return pending_inserts_.size() + pending_deletes_.size();
 }
 
 }

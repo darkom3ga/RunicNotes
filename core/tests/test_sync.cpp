@@ -162,7 +162,7 @@ void test_concurrent_erase_and_insert_after_erased_node_converge() {
     expect_text(replica_b, "Xb");
 }
 
-}  // namespace
+} 
 
 int main() {
     test_insert_operations_replicate_and_are_idempotent();

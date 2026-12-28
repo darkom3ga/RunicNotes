@@ -59,6 +59,10 @@ public:
     void apply_insert(const Node& node);
     void apply_delete(const ID& target_id);
     std::string text() const;
+    size_t size() const noexcept;
+    bool empty() const noexcept;
+    const std::string& replica() const noexcept;
+    size_t pending_count() const noexcept;
 };
 
 }

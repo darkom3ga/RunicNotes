@@ -1,4 +1,4 @@
-test_insert 5 0.0031503
-test_erase 5 0.00336196
-test_sync 3 0.00550437
+test_insert 6 0.0312423
+test_erase 6 0.00894767
+test_sync 4 0.0197928
 ---
