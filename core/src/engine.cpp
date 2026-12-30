@@ -1,7 +1,9 @@
 #include "engine.hpp"
-#include <stdexcept>
-#include <utility>
 #include <algorithm>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+#include <variant>
 namespace runic {
 
 EngineText::EngineText(std::string replica)
@@ -32,7 +34,7 @@ std::optional<size_t> EngineText::nth_visible_node_index(size_t visible_index) c
     return std::nullopt;
 }
 
-Node EngineText::insert(size_t visible_index, char value) {
+InsertOp  EngineText::insert(size_t visible_index, char value) {
     // can use the "this->text.size()" instead of the "visible_count_" but hsi was better due to removal of constant calc of size
     // due to visible_count_ is there ++visible_count_ or --visible_count_ must be implemented in insert/erase 
     if (visible_index > visible_count_) {
@@ -49,19 +51,18 @@ Node EngineText::insert(size_t visible_index, char value) {
         insertion_position = neighbor_index + 1;
     }
 
-    Node node{
+    InsertOp op{
         ID{counter_++, replica_},
         after_id,
-        value,
-        false
+        value
     };
-    nodes_.insert(nodes_.begin() + insertion_position, node);
+    nodes_.insert(nodes_.begin() + insertion_position, StorageNode{op.id, op.after_id, op.value, false});
     ++visible_count_;
-    return node;
+    return op;
 }
 
-std::vector<Node> EngineText::insert(size_t visible_index, const std::string& text) {
-    std::vector<Node> ops;
+std::vector<InsertOp> EngineText::insert(size_t visible_index, const std::string& text) {
+    std::vector<InsertOp> ops;
     if (visible_index > visible_count_) {
         throw std::out_of_range("EngineText::insert: index out of range");
     }
@@ -73,17 +74,17 @@ std::vector<Node> EngineText::insert(size_t visible_index, const std::string& te
     }
     return ops;
 }
-ID EngineText::erase(size_t visible_index) {
+DeleteOp EngineText::erase(size_t visible_index) {
     if (visible_index >= visible_count_) {
         throw std::out_of_range("EngineText::erase: index out of range");
     }
     std::optional<size_t> node_index = nth_visible_node_index(visible_index);
     nodes_[*node_index].deleted = true;
     --visible_count_;
-    return nodes_[*node_index].id;
+    return DeleteOp{ nodes_[*node_index].id };
 }
 
-std::vector<ID> EngineText::erase(size_t visible_index, size_t count){
+std::vector<DeleteOp> EngineText::erase(size_t visible_index, size_t count){
     
 
     // visible index is the start index of the delttion ( not the backward which is general intution )
@@ -96,19 +97,19 @@ std::vector<ID> EngineText::erase(size_t visible_index, size_t count){
     if ( count ==0){
         return {};
     }
-    std::vector<ID> deleted_ids;
+    std::vector<DeleteOp> deleted_ops;
     size_t current_visible_index = 0;
     size_t erased_count = 0;   
 
     // TODO: this is worst case O(nodes.szie())/ O(n) complexity maybe need to implement a structure that tracks visible-node counts in subtrees, such as an order-statistics tree or implicit treap for RSA method its difficult . maybe ? need to switch ?
-    for (Node& node : nodes_) {
+    for (StorageNode& node : nodes_) {
         if (node.deleted) {
             continue;
         }
 
         if (current_visible_index >= visible_index) {
             node.deleted = true;
-            deleted_ids.push_back(node.id);
+            deleted_ops.push_back(DeleteOp{ node.id });
             ++erased_count;
         }
 
@@ -119,7 +120,7 @@ std::vector<ID> EngineText::erase(size_t visible_index, size_t count){
         }
     }
     visible_count_ -= count;
-    return deleted_ids;
+    return deleted_ops;
 }
 
 std::optional<size_t> EngineText::find_node_index(const ID& id) const {
@@ -131,30 +132,31 @@ std::optional<size_t> EngineText::find_node_index(const ID& id) const {
     return std::nullopt;
 }
 
-bool EngineText::try_insert_now(const Node& node) {
+bool EngineText::try_insert_now(const InsertOp& op) {
     // check if the character exists 
-    if (find_node_index(node.id).has_value()) {
+    if (find_node_index(op.id).has_value()) {
         return true;}
 
     size_t pos = 0;
-    if (node.after_id != ID{0, ""}) {
+    if (op.after_id != ID{0, ""}) {
         // finding the value (id) after which the new char has to be inserted 
-        std::optional<size_t> parent_index = find_node_index(node.after_id);
+        std::optional<size_t> parent_index = find_node_index(op.after_id);
         if (!parent_index.has_value()) {
             return false;
         }
         pos = *parent_index + 1;
     }
 
-    while (pos < nodes_.size() && nodes_[pos].id > node.id) {
+    while (pos < nodes_.size() && nodes_[pos].id > op.id) {
         ++pos;
     }
 
-    nodes_.insert(nodes_.begin() + pos, node);
-    if (!node.deleted) {
-        ++visible_count_;
-    }
-    counter_ = std::max(counter_, node.id.counter + 1);
+    nodes_.insert(
+        nodes_.begin() + pos,
+        StorageNode{op.id, op.after_id, op.value, false}
+    );
+    ++visible_count_;
+    counter_ = std::max(counter_, op.id.counter + 1);
     return true;
 }
 
@@ -163,9 +165,9 @@ void EngineText::flush_pending() {
     while (progressed) {
         progressed = false;
 
-        std::vector<Node> remaining_inserts;
+        std::vector<InsertOp> remaining_inserts;
         remaining_inserts.reserve(pending_inserts_.size());
-        for (const Node& pending : pending_inserts_) {
+        for (const InsertOp& pending : pending_inserts_) {
             if (try_insert_now(pending)) {
                 progressed = true;
             } else {
@@ -192,11 +194,11 @@ void EngineText::flush_pending() {
     }
 }
 
-void EngineText::apply_insert(const Node& node) {
-    if (try_insert_now(node)) {
+void EngineText::apply_insert(const InsertOp& op) {
+    if (try_insert_now(op)) {
         flush_pending();
     } else {
-        pending_inserts_.push_back(node);
+        pending_inserts_.push_back(op);
     }
 }
 
@@ -212,10 +214,21 @@ void EngineText::apply_delete(const ID& target_id) {
     }
 }
 
+void EngineText::apply(const Operation& op) {
+    std::visit([this](const auto& concrete_op) {
+        using T = std::decay_t<decltype(concrete_op)>;
+        if constexpr (std::is_same_v<T, InsertOp>) {
+            apply_insert(concrete_op);
+        } else if constexpr (std::is_same_v<T, DeleteOp>) {
+            apply_delete(concrete_op.target_id);
+        }
+    }, op);
+}
+
 
 std::string EngineText::text() const {
     std::string result;
-    for (const Node& node : nodes_) {
+    for (const StorageNode& node : nodes_) {
         if (!node.deleted) {
             result.push_back(node.value);
         }
