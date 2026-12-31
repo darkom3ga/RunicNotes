@@ -1,3 +1,6 @@
 .vscode/
 PLAN.md
 core/build/
+protocol/build/
+build/
+build-mingw/
